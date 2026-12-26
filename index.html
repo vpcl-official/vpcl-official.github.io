@@ -1934,9 +1934,9 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
   </div>
 </footer>
 
-<div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Privacy and cookie consent" hidden>
-  <h2>Privacy &amp; cookies</h2>
-  <p>Open each section and accept it once on this device. We save your choice on this device only, so this will not appear again here; a new device or browser will ask once.</p>
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie consent" hidden>
+  <h2>Cookies</h2>
+  <p>Choose once on this device. We save your choice on this device only.</p>
   <details class="consent-drop" id="consent-cookies-drop">
     <summary>Cookie Policy</summary>
     <div class="consent-body">
@@ -1944,6 +1944,14 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
       <label class="consent-check"><input type="checkbox" id="consent-cookies"> <span>I accept the Cookie Policy.</span></label>
     </div>
   </details>
+  <div class="cookie-actions">
+    <button type="button" class="cookie-reject" id="consent-reject">Reject cookies</button>
+    <button type="button" class="cookie-accept" id="consent-cookies-save" disabled>Accept cookies</button>
+  </div>
+</div>
+<div class="cookie-banner" id="privacy-banner" role="dialog" aria-live="polite" aria-label="Privacy consent" hidden>
+  <h2>Privacy</h2>
+  <p>Accept once on this device. We save your choice on this device only.</p>
   <details class="consent-drop" id="consent-privacy-drop">
     <summary>Privacy Policy</summary>
     <div class="consent-body">
@@ -1952,33 +1960,32 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
     </div>
   </details>
   <div class="cookie-actions">
-    <button type="button" class="cookie-reject" id="consent-reject">Reject cookies</button>
-    <button type="button" class="cookie-accept" id="consent-save" disabled>Accept &amp; continue</button>
+    <button type="button" class="cookie-accept" id="consent-privacy-save" disabled>Accept &amp; continue</button>
   </div>
 </div>
 <script>
 (function(){
   var KEY='vpcl_consent_v1',OLD='vpcl_cookie_consent';
-  var banner=document.getElementById('cookie-banner');
-  var priv=document.getElementById('consent-privacy'),cook=document.getElementById('consent-cookies'),saveBtn=document.getElementById('consent-save'),rejectBtn=document.getElementById('consent-reject'),st=document.getElementById('cookie-settings');
+  var cookieBanner=document.getElementById('cookie-banner'),privacyBanner=document.getElementById('privacy-banner');
+  var priv=document.getElementById('consent-privacy'),cook=document.getElementById('consent-cookies');
+  var cookieSave=document.getElementById('consent-cookies-save'),privacySave=document.getElementById('consent-privacy-save'),rejectBtn=document.getElementById('consent-reject'),st=document.getElementById('cookie-settings');
+  var cookieChoice=null;
   function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
-  function done(){var c=read();return !!(c&&(c.cookies===false||(c.privacy===true&&c.cookies===true)));}
-  function sync(){if(saveBtn)saveBtn.disabled=!(priv&&priv.checked&&cook&&cook.checked);}
-  function show(){var c=read();if(priv)priv.checked=!!(c&&c.privacy);if(cook)cook.checked=!!(c&&c.cookies);sync();if(banner)banner.hidden=false;}
-  function hide(){if(banner)banner.hidden=true;}
-  if(priv)priv.addEventListener('change',sync);
+  function done(){var c=read();return !!(c&&c.privacy===true&&(c.cookies===true||c.cookies===false));}
+  function sync(){if(cookieSave)cookieSave.disabled=!(cook&&cook.checked);if(privacySave)privacySave.disabled=!(priv&&priv.checked);}
+  function showCookies(){var c=read();cookieChoice=(c&&(c.cookies===true||c.cookies===false))?c.cookies:null;if(cook)cook.checked=cookieChoice===true;sync();if(privacyBanner)privacyBanner.hidden=true;if(cookieBanner)cookieBanner.hidden=false;}
+  function showPrivacy(){var c=read();if(priv)priv.checked=!!(c&&c.privacy);sync();if(cookieBanner)cookieBanner.hidden=true;if(privacyBanner)privacyBanner.hidden=false;}
   if(cook)cook.addEventListener('change',sync);
-  if(saveBtn)saveBtn.addEventListener('click',function(){
-    if(!(priv.checked&&cook.checked))return;
-    try{localStorage.setItem(KEY,JSON.stringify({privacy:true,cookies:true,version:1,at:new Date().toISOString()}));localStorage.setItem(OLD,JSON.stringify({choice:'accepted',at:new Date().toISOString()}));}catch(e){}
-    hide();
+  if(priv)priv.addEventListener('change',sync);
+  if(cookieSave)cookieSave.addEventListener('click',function(){if(!cook.checked)return;cookieChoice=true;showPrivacy();});
+  if(rejectBtn)rejectBtn.addEventListener('click',function(){cookieChoice=false;if(cook)cook.checked=false;try{sessionStorage.removeItem('vpcl_analytics_session');}catch(e){}showPrivacy();});
+  if(privacySave)privacySave.addEventListener('click',function(){
+    if(!priv.checked||cookieChoice===null)return;
+    try{localStorage.setItem(KEY,JSON.stringify({privacy:true,cookies:cookieChoice,choice:cookieChoice?'accepted':'cookies-rejected',version:2,at:new Date().toISOString()}));localStorage.setItem(OLD,JSON.stringify({choice:cookieChoice?'accepted':'rejected',at:new Date().toISOString()}));}catch(e){}
+    if(privacyBanner)privacyBanner.hidden=true;
   });
-  if(rejectBtn)rejectBtn.addEventListener('click',function(){
-    try{localStorage.setItem(KEY,JSON.stringify({privacy:false,cookies:false,choice:'rejected',version:1,at:new Date().toISOString()}));localStorage.setItem(OLD,JSON.stringify({choice:'rejected',at:new Date().toISOString()}));sessionStorage.removeItem('vpcl_analytics_session');}catch(e){}
-    if(cook)cook.checked=false; hide();
-  });
-  if(st)st.addEventListener('click',show);
-  if(!done())show();
+  if(st)st.addEventListener('click',showCookies);
+  if(!done())showCookies();
 })();
 </script>
 
