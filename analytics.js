@@ -7,6 +7,7 @@
   'use strict';
   var HOSTS = ['virtualproclubsleague.github.io', 'virtualproclubsleague.com', 'www.virtualproclubsleague.com'];
   if (HOSTS.indexOf(location.hostname) < 0) return;
+  try{var _c=JSON.parse(localStorage.getItem('vpcl_consent_v1')||'null');if(_c&&_c.cookies===false)return;}catch(e){}
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
 
   var cfg = window.VPCL_SUPABASE || {

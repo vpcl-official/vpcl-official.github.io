@@ -261,6 +261,7 @@ nav.main .auth-logout-btn svg{width:18px;height:18px;fill:none;stroke:currentCol
 .cookie-actions button{font:800 14px system-ui,sans-serif;border-radius:10px;padding:12px 18px;cursor:pointer}
 .cookie-accept{background:var(--pink);border:1px solid var(--pink);color:#fff}
 .cookie-accept:disabled{opacity:.45;cursor:not-allowed}
+.cookie-reject{background:transparent;border:1px solid var(--muted);color:#fff}
 .consent-drop{border:1px solid rgba(255,255,255,.18);border-radius:12px;margin-top:12px;background:rgba(255,255,255,.03)}
 .consent-drop summary{cursor:pointer;padding:14px 16px;color:#fff;font-weight:800;list-style:none}
 .consent-drop summary::-webkit-details-marker{display:none}
@@ -1936,13 +1937,6 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
 <div class="cookie-banner" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Privacy and cookie consent" hidden>
   <h2>Privacy &amp; cookies</h2>
   <p>Open each section and accept it once on this device. We save your choice on this device only, so this will not appear again here; a new device or browser will ask once.</p>
-  <details class="consent-drop" id="consent-privacy-drop">
-    <summary>Privacy Policy</summary>
-    <div class="consent-body">
-      <p>VPCL uses your registration data to run your account and the competition. Private data (email and optional contacts) is only visible to you and Didac, the only admin; mods cannot see it. Read the full <a href="#privacy">Privacy Policy</a>.</p>
-      <label class="consent-check"><input type="checkbox" id="consent-privacy"> <span>I accept the Privacy Policy.</span></label>
-    </div>
-  </details>
   <details class="consent-drop" id="consent-cookies-drop">
     <summary>Cookie Policy</summary>
     <div class="consent-body">
@@ -1950,7 +1944,15 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
       <label class="consent-check"><input type="checkbox" id="consent-cookies"> <span>I accept the Cookie Policy.</span></label>
     </div>
   </details>
+  <details class="consent-drop" id="consent-privacy-drop">
+    <summary>Privacy Policy</summary>
+    <div class="consent-body">
+      <p>VPCL uses your registration data to run your account and the competition. Private data (email and optional contacts) is only visible to you and Didac, the only admin; mods cannot see it. Read the full <a href="#privacy">Privacy Policy</a>.</p>
+      <label class="consent-check"><input type="checkbox" id="consent-privacy"> <span>I accept the Privacy Policy.</span></label>
+    </div>
+  </details>
   <div class="cookie-actions">
+    <button type="button" class="cookie-reject" id="consent-reject">Reject cookies</button>
     <button type="button" class="cookie-accept" id="consent-save" disabled>Accept &amp; continue</button>
   </div>
 </div>
@@ -1958,9 +1960,9 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
 (function(){
   var KEY='vpcl_consent_v1',OLD='vpcl_cookie_consent';
   var banner=document.getElementById('cookie-banner');
-  var priv=document.getElementById('consent-privacy'),cook=document.getElementById('consent-cookies'),saveBtn=document.getElementById('consent-save'),st=document.getElementById('cookie-settings');
+  var priv=document.getElementById('consent-privacy'),cook=document.getElementById('consent-cookies'),saveBtn=document.getElementById('consent-save'),rejectBtn=document.getElementById('consent-reject'),st=document.getElementById('cookie-settings');
   function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
-  function done(){var c=read();return !!(c&&c.privacy===true&&c.cookies===true);}
+  function done(){var c=read();return !!(c&&(c.cookies===false||(c.privacy===true&&c.cookies===true)));}
   function sync(){if(saveBtn)saveBtn.disabled=!(priv&&priv.checked&&cook&&cook.checked);}
   function show(){var c=read();if(priv)priv.checked=!!(c&&c.privacy);if(cook)cook.checked=!!(c&&c.cookies);sync();if(banner)banner.hidden=false;}
   function hide(){if(banner)banner.hidden=true;}
@@ -1970,6 +1972,10 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
     if(!(priv.checked&&cook.checked))return;
     try{localStorage.setItem(KEY,JSON.stringify({privacy:true,cookies:true,version:1,at:new Date().toISOString()}));localStorage.setItem(OLD,JSON.stringify({choice:'accepted',at:new Date().toISOString()}));}catch(e){}
     hide();
+  });
+  if(rejectBtn)rejectBtn.addEventListener('click',function(){
+    try{localStorage.setItem(KEY,JSON.stringify({privacy:false,cookies:false,choice:'rejected',version:1,at:new Date().toISOString()}));localStorage.setItem(OLD,JSON.stringify({choice:'rejected',at:new Date().toISOString()}));sessionStorage.removeItem('vpcl_analytics_session');}catch(e){}
+    if(cook)cook.checked=false; hide();
   });
   if(st)st.addEventListener('click',show);
   if(!done())show();
@@ -3403,7 +3409,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="player-stats.js?v=20261226-totw-vi" defer></script>
 <script src="award-registry.js?v=20261225-award-registry" defer></script>
-<script src="analytics.js?v=20261224-analytics" defer></script>
+<script src="analytics.js?v=20261226-reject" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){
